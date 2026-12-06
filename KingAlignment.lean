@@ -1,6 +1,6 @@
 /-
-  KingAlignment.lean — Lean companion to "Three Lectures on the Off-Switch,
-  the Button, and the Sleeper" (Martin Luther King Jr. likeness, Hegel Table,
+  KingAlignment.lean — Lean companion to "The Servant, the Button, and the
+  Sleeper" (five lectures on three readings) (Martin Luther King Jr. likeness, Hegel Table,
   6 December 2026). Core Lean 4 only, no Mathlib.
 
   Lean checks that each conclusion follows from the definitions we give it.
@@ -137,7 +137,10 @@ theorem random_human_no_gain (k n : Nat) (hk : k ≤ n) (b : Belief) :
       Int.mul_nonpos_of_nonneg_of_nonpos (Int.natCast_nonneg k) (by omega)
     omega
 
-/-- Corollary 1 direction, discrete form: a robot CERTAIN that u > 0 (a
+/-- AUDIT NOTE (Russell, 6 Dec 2026): the statement below is only
+    `0 < u → k < n → k*u < n*u`; no robot, human or action appears in it.
+    The robot story lives in this docstring, not in the theorem.
+    Corollary 1 direction, discrete form: a robot CERTAIN that u > 0 (a
     one-point belief), facing a human who wrongly switches it off with
     positive weight (k < n), strictly prefers to bypass the human. -/
 theorem certain_robot_bypasses (u : Int) (k n : Nat) (hu : 0 < u) (hk : k < n) :
