@@ -1,0 +1,6 @@
+# lean --version: Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+# command: lean KingAlignment.lean  (run 2026-12-06 17:12 EST)
+# exit status 0; no errors, no warnings; output follows
+'OffSwitch.defer_weakly_dominates' depends on axioms: [propext, Quot.sound]
+'Button.indiff_blind_to_shutdown_quality' depends on axioms: [propext, Quot.sound]
+'Sleeper.verdict_blind' depends on axioms: [propext, Quot.sound]
