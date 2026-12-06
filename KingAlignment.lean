@@ -71,6 +71,48 @@ theorem defer_weakly_dominates (b : Belief) :
     max (evAct b) (evOff b) ≤ evWaitRational b :=
   Int.max_le.mpr ⟨wait_ge_act b, wait_ge_off b⟩
 
+/-! ### The human's rationality as a hypothesis (erratum after Russell's audit)
+
+Above, `evWaitRational` builds the rational human into the definition: the
+human allows exactly when u ≥ 0. Here the human is any policy `h`, and
+rationality is a hypothesis the theorem has to be given. -/
+
+/-- Waiting for a human with ANY policy `h : Int → Bool` (true = allow). -/
+def evWait (h : Int → Bool) : Belief → Int
+  | [] => 0
+  | (w, u) :: t => (w : Int) * (if h u then u else 0) + evWait h t
+
+/-- The hypothesis: the human allows exactly the good acts (paper, Eq. 2). -/
+def Rational (h : Int → Bool) : Prop := ∀ u, h u = true ↔ 0 ≤ u
+
+theorem evWait_of_rational (h : Int → Bool) (hr : Rational h) (b : Belief) :
+    evWait h b = evWaitRational b := by
+  induction b with
+  | nil => rfl
+  | cons p t ih =>
+    obtain ⟨w, u⟩ := p
+    simp only [evWait, evWaitRational, ih]
+    by_cases hu : 0 ≤ u
+    · have : h u = true := (hr u).mpr hu
+      simp [this, hu]
+    · have : h u = false := by
+        cases hh : h u
+        · rfl
+        · exact absurd ((hr u).mp hh) hu
+      simp [this, hu]
+
+/-- Theorem 1(1) with rationality as an explicit hypothesis. -/
+theorem defer_weakly_dominates_of (h : Int → Bool) (hr : Rational h) (b : Belief) :
+    max (evAct b) (evOff b) ≤ evWait h b := by
+  rw [evWait_of_rational h hr b]; exact defer_weakly_dominates b
+
+/-- Drop the hypothesis and the theorem fails: a human who allows only the
+    bad act makes waiting worse than acting. -/
+def perverse (u : Int) : Bool := decide (u < 0)
+example : evWait perverse [(1, 3), (1, -2)] = -2 := by decide
+example : ¬ (max (evAct [(1, 3), (1, -2)]) (evOff [(1, 3), (1, -2)])
+    ≤ evWait perverse [(1, 3), (1, -2)]) := by decide
+
 /-- A worked two-point belief: U = +3 or U = -2, equally weighted.
     Acting is worth 1, switching off 0, waiting 3: strictly better. -/
 example : evAct [(1, 3), (1, -2)] = 1 := by decide
@@ -250,3 +292,4 @@ end Sleeper
 #print axioms OffSwitch.defer_weakly_dominates
 #print axioms Button.indiff_blind_to_shutdown_quality
 #print axioms Sleeper.verdict_blind
+#print axioms OffSwitch.defer_weakly_dominates_of
